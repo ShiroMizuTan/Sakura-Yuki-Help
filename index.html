@@ -665,6 +665,159 @@
       color: var(--muted);
     }
 
+    /* ===== INVITE MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(45, 45, 58, 0.38);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s var(--ease-out), visibility 0.3s var(--ease-out);
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      padding: 36px 32px 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.42s var(--ease-spring), opacity 0.3s var(--ease-out);
+    }
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      transition: background 0.25s var(--ease-out), color 0.25s var(--ease-out);
+    }
+    .modal-close:hover {
+      background: var(--ground);
+      color: var(--ink);
+    }
+    .modal-close svg { width: 14px; height: 14px; }
+    .modal-card h3 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .modal-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .modal-qr {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 20px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+    .modal-qr img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .modal-qr-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 8px;
+      background: var(--ground);
+      border: 1px dashed var(--primary);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .modal-qr.is-empty .modal-qr-fallback { display: flex; }
+    .modal-qr.is-empty img { display: none; }
+    .modal-qr-fallback svg { width: 30px; height: 30px; color: var(--primary); }
+    .modal-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--ground);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .modal-group .label {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary-deep);
+      margin-bottom: 2px;
+    }
+    .modal-group .value {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      user-select: all;
+    }
+    .modal-copy {
+      flex-shrink: 0;
+      padding: 8px 16px;
+      border-radius: 100px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      transition: transform 0.25s var(--ease-spring), background 0.25s var(--ease-out);
+    }
+    .modal-copy:hover { transform: translateY(-1px); }
+    .modal-copy.copied { background: var(--secondary-deep); }
+    .modal-hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-top: 16px;
+    }
+    body.modal-open { overflow: hidden; }
+
     /* ===== ANIMATIONS ===== */
     .fade-up {
       opacity: 0;
@@ -689,6 +842,9 @@
       .cta-visual img { height: 320px; }
       .cta-visual::after { height: 320px; }
       .cta-content { text-align: center; }
+      .modal-card { padding: 32px 24px 24px; }
+      .modal-qr { width: 180px; height: 180px; }
+      .modal-group .value { font-size: 13px; }
     }
 
     /* ===== TWEAKS PANEL ===== */
@@ -1051,12 +1207,12 @@
               </div>
             </div>
           </div>
-          <a href="#" class="hero-cta">
+          <button type="button" class="hero-cta" data-modal="inviteModal">
             邀请 Sakura Yuki
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 8h10M9 4l4 4-4 4"/>
             </svg>
-          </a>
+          </button>
         </div>
       </div>
     </div>
@@ -1067,9 +1223,9 @@
     <div class="container">
       <div class="cta-grid">
         <div class="fade-up">
-          <img src="assets/we_chat.JPG" alt="微信收款码" style="width: 15vw; height: 15vw">
+          <img src="assets/we_chat.png" alt="微信收款码" style="width: 15vw; height: 15vw">
           <p class="cta-visual-credit">微信 - WeChatPay</p>
-          <img src="assets/ali_pay.JPG" alt="支付宝收款码" style="width: 15vw; height: 15vw">
+          <img src="assets/ali_pay.png" alt="支付宝收款码" style="width: 16vw; height: 16vw">
           <p class="cta-visual-credit">支付宝 - AliPay</p>
           <p class="cta-visual-credit">仅作为分摊运营成本的方式，不是商业化用途</p>
         </div>
@@ -1119,6 +1275,37 @@
       </div>
     </div>
   </footer>
+
+  <!-- ===== INVITE MODAL ===== -->
+  <div class="modal-overlay" id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle" aria-hidden="true">
+    <div class="modal-card" role="document">
+      <button type="button" class="modal-close" data-close aria-label="关闭">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3l10 10M13 3L3 13"/>
+        </svg>
+      </button>
+      <h3 id="inviteModalTitle">邀请 Sakura Yuki</h3>
+      <p class="modal-desc">用 QQ 扫描下方二维码加入群聊<br>或者直接搜索群号</p>
+      <div class="modal-qr" id="inviteQrBox">
+        <img id="inviteQr" src="assets/group_qr.png" alt="Sakura Yuki 群聊二维码">
+        <div class="modal-qr-fallback">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h3M20 18v3"/>
+          </svg>
+          二维码暂未就绪，可先搜索群号加入
+        </div>
+      </div>
+      <div class="modal-group">
+        <div>
+          <span class="label">群聊</span>
+          <span class="value">绯樱密处残英雪 · 1056549728</span>
+        </div>
+        <button type="button" class="modal-copy" data-copy="1056549728">复制</button>
+      </div>
+      <p class="modal-hint">进群后添加群主 Mizu（2878161827），由群主将 Sakura Yuki 拉入你的群聊</p>
+    </div>
+  </div>
 
   <!-- ===== TWEAKS PANEL ===== -->
   <!--<button class="tweaks-toggle" id="tweaksToggle" title="Tweaks">&#9881;</button>
@@ -1177,30 +1364,125 @@
     }
     createPetals(15);
 
-    // --- Tweaks Panel ---
-    const tweaksToggle = document.getElementById('tweaksToggle');
-    const tweaksPanel = document.getElementById('tweaksPanel');
-    tweaksToggle.addEventListener('click', () => {
-      tweaksPanel.classList.toggle('open');
+    // --- Invite modal ---
+    const inviteModal = document.getElementById('inviteModal');
+    const inviteQr = document.getElementById('inviteQr');
+    const inviteQrBox = document.getElementById('inviteQrBox');
+    let lastFocused = null;
+
+    // 二维码文件缺失时不显示破图，改为提示文案
+    const markQrEmpty = () => inviteQrBox.classList.add('is-empty');
+    inviteQr.addEventListener('error', markQrEmpty);
+    if (inviteQr.complete && inviteQr.naturalWidth === 0) markQrEmpty();
+
+    function openModal(el) {
+      if (!el) return;
+      lastFocused = document.activeElement;
+      el.classList.add('open');
+      el.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      const closeBtn = el.querySelector('[data-close]');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }
+
+    function closeModal(el) {
+      if (!el) return;
+      el.classList.remove('open');
+      el.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      if (lastFocused) { lastFocused.focus({ preventScroll: true }); lastFocused = null; }
+    }
+
+    // 打开：任何带 data-modal 的按钮
+    document.querySelectorAll('[data-modal]').forEach(trigger => {
+      trigger.addEventListener('click', () => openModal(document.getElementById(trigger.dataset.modal)));
     });
 
-    document.getElementById('tweakRadius').addEventListener('input', (e) => {
-      const v = e.target.value;
-      document.documentElement.style.setProperty('--radius-md', v + 'px');
-      document.documentElement.style.setProperty('--radius-lg', (v * 1.6) + 'px');
-      document.documentElement.style.setProperty('--radius-sm', (v * 0.6) + 'px');
-    });
-
-    document.getElementById('tweakSpacing').addEventListener('input', (e) => {
-      document.documentElement.style.setProperty('--spacing-scale', e.target.value);
-      document.querySelectorAll('.features, .about, .backend, .cta').forEach(el => {
-        el.style.padding = (128 * parseFloat(e.target.value)) + 'px 0';
+    // 关闭：关闭按钮 / 点击遮罩空白处
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(overlay));
+      });
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal(overlay);
       });
     });
 
-    document.getElementById('tweakPetals').addEventListener('input', (e) => {
-      createPetals(parseInt(e.target.value));
+    // 关闭：Esc，并把 Tab 焦点限制在弹窗内
+    document.addEventListener('keydown', (e) => {
+      const openEl = document.querySelector('.modal-overlay.open');
+      if (!openEl) return;
+      if (e.key === 'Escape') { closeModal(openEl); return; }
+      if (e.key !== 'Tab') return;
+      const focusables = openEl.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
+
+    // 复制群号
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        const original = btn.textContent;
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 1600);
+      });
+    });
+
+    // --- Tweaks Panel (面板已被注释掉，元素不存在时跳过) ---
+    const tweaksToggle = document.getElementById('tweaksToggle');
+    const tweaksPanel = document.getElementById('tweaksPanel');
+    if (tweaksToggle && tweaksPanel) {
+      tweaksToggle.addEventListener('click', () => {
+        tweaksPanel.classList.toggle('open');
+      });
+    }
+
+    const tweakRadius = document.getElementById('tweakRadius');
+    if (tweakRadius) {
+      tweakRadius.addEventListener('input', (e) => {
+        const v = e.target.value;
+        document.documentElement.style.setProperty('--radius-md', v + 'px');
+        document.documentElement.style.setProperty('--radius-lg', (v * 1.6) + 'px');
+        document.documentElement.style.setProperty('--radius-sm', (v * 0.6) + 'px');
+      });
+    }
+
+    const tweakSpacing = document.getElementById('tweakSpacing');
+    if (tweakSpacing) {
+      tweakSpacing.addEventListener('input', (e) => {
+        document.documentElement.style.setProperty('--spacing-scale', e.target.value);
+        document.querySelectorAll('.features, .about, .backend, .cta').forEach(el => {
+          el.style.padding = (128 * parseFloat(e.target.value)) + 'px 0';
+        });
+      });
+    }
+
+    const tweakPetals = document.getElementById('tweakPetals');
+    if (tweakPetals) {
+      tweakPetals.addEventListener('input', (e) => {
+        createPetals(parseInt(e.target.value));
+      });
+    }
   </script>
 </body>
 </html>
